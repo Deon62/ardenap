@@ -202,13 +202,32 @@
       // Multiple choices (checkbox chips) are sent as one comma-separated value.
       var data = new FormData(form), body = new FormData();
       data.forEach(function (v, k) { if (!body.has(k)) body.append(k, data.getAll(k).join(', ')); });
-      fetch(form.action, { method: 'POST', body: body, headers: { Accept: 'application/json' } })
+      var req = { method: 'POST', body: body, headers: { Accept: 'application/json' } };
+      // The Early Partners form goes to the Aip pipeline in opabackend as JSON.
+      if (form.getAttribute('data-api') === 'aip-enquiry') {
+        var g = function (k) { return (body.get(k) || '').trim(); };
+        var extra = [['Country of residence', g('country')], ['Interest', g('interest')]]
+          .filter(function (x) { return x[1]; }).map(function (x) { return x[0] + ': ' + x[1]; }).join(String.fromCharCode(10));
+        req.headers['Content-Type'] = 'application/json';
+        req.body = JSON.stringify({
+          name: g('full_name'), email: g('email'), phone: g('phone') || null,
+          organisation: g('organisation') || null, investor_type: g('investor_category') || null,
+          amount_band: g('discussion_range') || null,
+          message: (extra ? extra + String.fromCharCode(10, 10) : '') + g('message'),
+          website: g('_gotcha') || null
+        });
+      }
+      fetch(form.action, req)
         .then(function (res) {
-          return res.json().catch(function () { return {}; }).then(function (d) { return { ok: res.ok, data: d }; });
+          return res.json().catch(function () { return {}; }).then(function (d) { return { ok: res.ok, status: res.status, data: d }; });
         })
         .then(function (r) {
           if (!r.ok) {
-            var msg = r.data && r.data.errors ? r.data.errors.map(function (x) { return x.message; }).join(' ') : '';
+            var d = r.data || {};
+            var msg = d.errors ? d.errors.map(function (x) { return x.message; }).join(' ')
+              : typeof d.detail === 'string' ? d.detail
+              : Array.isArray(d.detail) ? 'Please check the details you entered.' : '';
+            if (r.status === 429) msg = 'Too many attempts from this connection.';
             throw new Error(msg || 'Something went wrong.');
           }
           var done = document.createElement('div');
