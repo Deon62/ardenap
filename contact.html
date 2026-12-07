@@ -203,28 +203,29 @@
             <input type="text" name="_gotcha" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true" />
             <fieldset class="step" data-title="Your enquiry">
               <legend class="sr-only">Your enquiry</legend>
-              <div class="field"><span class="label" id="topic-label">What is it about? <span class="req" aria-hidden="true">*</span> <span class="hint">Choose all that apply</span></span>
-                <div class="chips" role="group" aria-labelledby="topic-label" data-required="Choose at least one option.">
-                  <label class="chip"><input type="checkbox" name="topic" value="Software development" /><span>Software development</span></label>
-                  <label class="chip"><input type="checkbox" name="topic" value="AI solutions" /><span>AI solutions</span></label>
-                  <label class="chip"><input type="checkbox" name="topic" value="Business automation" /><span>Business automation</span></label>
-                  <label class="chip"><input type="checkbox" name="topic" value="Technology consultancy" /><span>Technology consultancy</span></label>
-                  <label class="chip"><input type="checkbox" name="topic" value="Digital commerce" /><span>Digital commerce</span></label>
-                  <label class="chip"><input type="checkbox" name="topic" value="Payments and M-Pesa" /><span>Payments and M-Pesa</span></label>
-                  <label class="chip"><input type="checkbox" name="topic" value="Cloud hosting" /><span>Cloud hosting</span></label>
-                  <label class="chip"><input type="checkbox" name="topic" value="Maintenance and support" /><span>Maintenance and support</span></label>
-                  <label class="chip"><input type="checkbox" name="topic" value="Data and analytics" /><span>Data and analytics</span></label>
-                  <label class="chip"><input type="checkbox" name="topic" value="UI/UX design" /><span>UI/UX design</span></label>
-                  <label class="chip"><input type="checkbox" name="topic" value="AI training" /><span>AI training</span></label>
-                  <label class="chip"><input type="checkbox" name="topic" value="Developer outsourcing" /><span>Developer outsourcing</span></label>
-                  <label class="chip"><input type="checkbox" name="topic" value="Ardena" /><span>Ardena</span></label>
-                  <label class="chip"><input type="checkbox" name="topic" value="als" /><span>als</span></label>
-                  <label class="chip"><input type="checkbox" name="topic" value="Tickopedia" /><span>Tickopedia</span></label>
-                  <label class="chip"><input type="checkbox" name="topic" value="Partnership" /><span>Partnership</span></label>
-                  <label class="chip"><input type="checkbox" name="topic" value="Careers" /><span>Careers</span></label>
-                  <label class="chip"><input type="checkbox" name="topic" value="Press" /><span>Press</span></label>
-                  <label class="chip"><input type="checkbox" name="topic" value="Something else" /><span>Something else</span></label>
-                </div>
+              <div class="field"><label for="topic">What is it about? <span class="req" aria-hidden="true">*</span></label>
+                <select id="topic" name="topic" required>
+                  <option value="" disabled selected>Select a topic</option>
+                  <option>Software development</option>
+                  <option>AI solutions</option>
+                  <option>Business automation</option>
+                  <option>Technology consultancy</option>
+                  <option>Digital commerce</option>
+                  <option>Payments and M-Pesa</option>
+                  <option>Cloud hosting</option>
+                  <option>Maintenance and support</option>
+                  <option>Data and analytics</option>
+                  <option>UI/UX design</option>
+                  <option>AI training</option>
+                  <option>Developer outsourcing</option>
+                  <option>Ardena</option>
+                  <option>als</option>
+                  <option>Tickopedia</option>
+                  <option>Partnership</option>
+                  <option>Careers</option>
+                  <option>Press</option>
+                  <option>Something else</option>
+                </select>
               </div>
               <div class="field"><label for="message">Message <span class="req" aria-hidden="true">*</span></label><textarea id="message" name="message" placeholder="Tell us what you are working on." required></textarea></div>
             </fieldset>

@@ -619,7 +619,6 @@ const partnerFaq = [
   ['How quickly can a partnership go live?', 'It depends on the depth. Listing vehicles or publishing events can happen within days; the platforms are already live. A technical integration like embedded insurance or a financing product takes longer, because it involves your systems as well as ours. We will give you an honest timeline on the first call.'],
   ['We&rsquo;re outside Kenya. Can we still partner?', 'Talk to us. We are headquartered in Nakuru and our platforms are strongest in Kenya, but software services have no borders, and we are actively looking for partners who can help us expand into new African markets. Say where you are in the form.'],
 ]
-const chip = (name, v) => `<label class="chip"><input type="checkbox" name="${name}" value="${v}" /><span>${v}</span></label>`
 const req = '<span class="req" aria-hidden="true">*</span>'
 
 page('partner.html', {
@@ -698,10 +697,11 @@ page('partner.html', {
                 <option>Other</option>
               </select>
             </div>
-            <div class="field"><span class="label" id="interest-label">Areas of interest <span class="hint">Choose all that apply</span></span>
-              <div class="chips" role="group" aria-labelledby="interest-label">
-                ${['Ardena (mobility)', 'Tickopedia (events)', 'als (education)', 'Software services'].map((v) => chip('interest', v)).join('\n                ')}
-              </div>
+            <div class="field"><label for="pInterest">Area of interest</label>
+              <select id="pInterest" name="interest">
+                <option value="" disabled selected>Select an area</option>
+                ${['Ardena (mobility)', 'Tickopedia (events)', 'als (education)', 'Software services'].map((v) => `<option>${v}</option>`).join('\n                ')}
+              </select>
             </div>
             <div class="field"><label for="pMessage">Tell us about the partnership ${req}</label><textarea id="pMessage" name="message" required placeholder="What do you bring: vehicles, cover, events, students, a project? And what are you hoping to get out of it?"></textarea></div>
             <p class="form-status" role="alert"></p>
@@ -744,10 +744,11 @@ page('contact.html', {
             <input type="text" name="_gotcha" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true" />
             <fieldset class="step" data-title="Your enquiry">
               <legend class="sr-only">Your enquiry</legend>
-              <div class="field"><span class="label" id="topic-label">What is it about? ${req} <span class="hint">Choose all that apply</span></span>
-                <div class="chips" role="group" aria-labelledby="topic-label" data-required="Choose at least one option.">
-                  ${topics.map((v) => chip('topic', v)).join('\n                  ')}
-                </div>
+              <div class="field"><label for="topic">What is it about? ${req}</label>
+                <select id="topic" name="topic" required>
+                  <option value="" disabled selected>Select a topic</option>
+                  ${topics.map((v) => `<option>${v}</option>`).join('\n                  ')}
+                </select>
               </div>
               <div class="field"><label for="message">Message ${req}</label><textarea id="message" name="message" placeholder="Tell us what you are working on." required></textarea></div>
             </fieldset>

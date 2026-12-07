@@ -297,13 +297,14 @@
                 <option>Other</option>
               </select>
             </div>
-            <div class="field"><span class="label" id="interest-label">Areas of interest <span class="hint">Choose all that apply</span></span>
-              <div class="chips" role="group" aria-labelledby="interest-label">
-                <label class="chip"><input type="checkbox" name="interest" value="Ardena (mobility)" /><span>Ardena (mobility)</span></label>
-                <label class="chip"><input type="checkbox" name="interest" value="Tickopedia (events)" /><span>Tickopedia (events)</span></label>
-                <label class="chip"><input type="checkbox" name="interest" value="als (education)" /><span>als (education)</span></label>
-                <label class="chip"><input type="checkbox" name="interest" value="Software services" /><span>Software services</span></label>
-              </div>
+            <div class="field"><label for="pInterest">Area of interest</label>
+              <select id="pInterest" name="interest">
+                <option value="" disabled selected>Select an area</option>
+                <option>Ardena (mobility)</option>
+                <option>Tickopedia (events)</option>
+                <option>als (education)</option>
+                <option>Software services</option>
+              </select>
             </div>
             <div class="field"><label for="pMessage">Tell us about the partnership <span class="req" aria-hidden="true">*</span></label><textarea id="pMessage" name="message" required placeholder="What do you bring: vehicles, cover, events, students, a project? And what are you hoping to get out of it?"></textarea></div>
             <p class="form-status" role="alert"></p>

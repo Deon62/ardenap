@@ -279,9 +279,8 @@ ul, ol { padding: 0; list-style: none; }
 .form-card {
   background: var(--white); color: var(--charcoal); padding: 2rem 1.5rem; min-width: 0;
   --muted: rgba(29, 29, 31, .64); --line: rgba(29, 29, 31, .14); --strong-line: var(--charcoal);
-  box-shadow: 0 30px 60px -30px rgba(0, 0, 0, .6); border-top: 4px solid var(--blue);
+  box-shadow: 0 30px 60px -30px rgba(0, 0, 0, .6);
 }
-.tone-blue .form-card { border-top-color: var(--navy); }
 @media (min-width: 768px) { .form-card { padding: 2.75rem; } }
 .field input, .field select, .field textarea {
   font: inherit; font-size: 1rem; color: var(--charcoal); width: 100%;
