@@ -285,8 +285,6 @@ const homeFaq = [
   ['How do I partner with Ardena?', 'We work with vehicle hosts and fleets, insurers, event organisers, schools and businesses. Head to the <a class="link" href="/partner">Partner page</a> and send an interest form.'],
 ]
 
-const marqueeItems = ['Mobility', 'Education', 'Live events', 'Software development', 'AI solutions', 'Business automation', 'Digital commerce', 'Payments and M-Pesa']
-
 page('index.html', {
   title: 'Ardena Platforms Africa Ltd | Technology Company in Nakuru, Kenya',
   description: 'Ardena Platforms Africa Ltd is a Nakuru technology company. We ship our own products (Ardena, als and Tickopedia) and deliver software development, AI solutions, business automation, consultancy and digital commerce for businesses across Africa.',
@@ -302,7 +300,6 @@ page('index.html', {
           <div class="actions"><a class="btn btn-cta" href="/contact">Start a project</a><a class="btn btn-line" href="/services">See services</a></div>
         </div>
       </div>
-      <div class="marquee" aria-hidden="true"><div class="marquee-track">${[...marqueeItems, ...marqueeItems].map((s) => `<span>${s}</span>`).join('')}</div></div>
     </section>
 
     <section class="section tone-white" aria-labelledby="products-title">
