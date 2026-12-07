@@ -9,7 +9,14 @@ const COMPANY = 'Ardena Platforms Africa Ltd'
 const EMAIL = 'info@ardena.co.ke'
 const PLAY = 'https://play.google.com/store/apps/dev?id=6656048407762494190'
 const APPSTORE = 'https://apps.apple.com/ke/developer/ardena-platforms-africa-ltd/id6771888695'
+// Every form posts here (Formspree delivers each submission to the company inbox).
+// Contract: multipart/form-data POST with header Accept: application/json; a 2xx
+// response means the submission was stored, anything else carries { errors: [{ message }] }.
+// Each form sends a hidden form_type ("Contact Enquiry", "Partnership Interest",
+// "Investor Interest") and _subject so submissions can be told apart.
 const FORM = 'https://formspree.io/f/maqawyjz'
+const PRIVACY = 'https://ardena.co.ke/privacy'
+const TERMS = 'https://ardena.co.ke/terms'
 const ext = 'target="_blank" rel="noopener"'
 
 const nav = [
@@ -18,6 +25,7 @@ const nav = [
   { href: '/services', label: 'Services', key: 'services' },
   { href: '/team', label: 'Team', key: 'team' },
   { href: '/partner', label: 'Partner', key: 'partner' },
+  { href: '/investors', label: 'Investors', key: 'investors' },
   { href: '/contact', label: 'Contact', key: 'contact' },
 ]
 
@@ -125,7 +133,7 @@ const header = (active) => `
   </div>
   <main id="main">`
 
-const footer = (extraScript = '') => `
+const footer = (note = '') => `
   </main>
   <footer class="footer tone-white">
     <div class="container">
@@ -135,32 +143,34 @@ const footer = (extraScript = '') => `
           <p>${COMPANY}. Incorporated 17 March 2026 in Nakuru, Kenya. Our own platforms, and software, AI, automation and commerce for businesses across Africa.</p>
         </div>
         <div class="footer-cols">
-          <div><h2>Company</h2><ul><li><a href="/about">About</a></li><li><a href="/services">Services</a></li><li><a href="/team">Team</a></li><li><a href="/partner">Partner</a></li><li><a href="/contact">Contact</a></li></ul></div>
+          <div><h2>Company</h2><ul><li><a href="/about">About</a></li><li><a href="/services">Services</a></li><li><a href="/team">Team</a></li><li><a href="/partner">Partner</a></li><li><a href="/investors">Investor Relations</a></li><li><a href="/contact">Contact</a></li></ul></div>
           <div><h2>Products</h2><ul><li><a href="https://ardena.co.ke" ${ext}>Ardena</a></li><li><a href="https://als.ardena.co.ke" ${ext}>als</a></li><li><a href="https://tickopedia.com" ${ext}>Tickopedia</a></li><li><a href="/products">All products</a></li></ul></div>
           <div><h2>Apps</h2><ul><li><a href="${PLAY}" ${ext}>Google Play</a></li><li><a href="${APPSTORE}" ${ext}>App Store</a></li></ul></div>
           <div><h2>Connect</h2><ul><li><a href="mailto:${EMAIL}">${EMAIL}</a></li><li><a href="/partner#interest">Partnerships</a></li></ul></div>
         </div>
-      </div>
+      </div>${note ? `
+      <p class="footer-note">${note}</p>` : ''}
       <div class="footer-legal">
         <p>&copy; <span data-year>2026</span> ${COMPANY}. Registered in Kenya.</p>
-        <p>Built in Nakuru, for Africa.</p>
+        <ul class="legal-links"><li><a href="/investors">Investor Relations</a></li><li><a href="${PRIVACY}" ${ext}>Privacy Policy</a></li><li><a href="${TERMS}" ${ext}>Terms of Use</a></li><li><a href="mailto:${EMAIL}">${EMAIL}</a></li></ul>
       </div>
     </div>
   </footer>
-  <script src="/script.js" defer></script>${extraScript}
+  <script src="/script.js" defer></script>
 </body>
 </html>
 `
 
-const page = (file, meta, active, body) => {
-  writeFileSync(join(OUT, file), head(meta) + header(active) + body + footer())
+const page = (file, meta, active, body, { footerNote = '' } = {}) => {
+  writeFileSync(join(OUT, file), head(meta) + header(active) + body + footer(footerNote))
   console.log('wrote', file)
 }
 
 /* ---------------- Reusable blocks ---------------- */
-const pageHero = (title, lede, actions = '') => `
+const pageHero = (title, lede, actions = '', eyebrow = '') => `
     <section class="page-hero tone-white" aria-labelledby="page-title">
       <div class="container">
+        ${eyebrow ? `<p class="eyebrow">${eyebrow}</p>` : ''}
         <h1 id="page-title" class="display mw-16">${title}</h1>
         <div class="hero-foot">
           <p class="lede mw-prose" style="margin:0">${lede}</p>
@@ -784,3 +794,203 @@ page('contact.html', {
         </div>
       </div>
     </section>`)
+
+/* ================= INVESTORS ================= */
+/*
+ * Our progress. Only figures verified and approved by the company are shown.
+ * To publish one, set its value, set verified: true and update PROGRESS_AS_OF.
+ * Keep the definitions strict: listed vehicles are not active vehicles, enquiries
+ * are not completed bookings, and gross booking value is not company revenue.
+ * While nothing is verified, the figures block is left out entirely.
+ */
+const PROGRESS_AS_OF = '' // e.g. '30 November 2026'
+const progressMetrics = [
+  { label: 'Vehicles listed on the platform', note: 'All listings, not only vehicles active today', value: null, verified: false },
+  { label: 'Active vehicles', note: 'Vehicles available to book in the period', value: null, verified: false },
+  { label: 'Vehicle partners', note: 'Individual hosts and fleet operators', value: null, verified: false },
+  { label: 'Completed bookings', note: 'Trips completed, not enquiries or requests', value: null, verified: false },
+  { label: 'Customers served', note: 'Renters with at least one completed booking', value: null, verified: false },
+  { label: 'Company revenue', note: 'Ardena&rsquo;s own revenue, not gross booking value', value: null, verified: false },
+  { label: 'Markets served', note: 'Countries or cities with live bookings', value: null, verified: false },
+]
+// Milestones already published elsewhere on this site.
+const milestones = [
+  ['17 March 2026', 'Company incorporated', 'Ardena Platforms Africa Ltd is incorporated in Kenya, headquartered in Nakuru.'],
+  ['Q2 2026', 'Ardena marketplace goes live', 'Vehicle owners can list cars and renters can book them on the web.'],
+  ['2026', 'Apps on both stores', 'Ardena is published on Google Play and the App Store under Ardena Platforms Africa Ltd.'],
+  ['2026', 'Chauffeur hire', 'Customers can hire a chauffeur near them from the same account.'],
+]
+
+const INVESTOR_NOTICE = 'Ardena Early Partners is an investor relations and engagement programme. The information on this page is provided for general informational purposes only and does not constitute an offer, invitation or solicitation to purchase or subscribe for shares, securities or other financial instruments. Submitting an expression of interest does not create any investment commitment or entitlement. Any future investment opportunity will be subject to applicable Kenyan laws and regulations, eligibility requirements, due diligence, corporate approvals and definitive legal documentation.'
+
+const investorFaq = [
+  ['Can anyone invest in Ardena?', 'Ardena welcomes enquiries from individuals and organisations interested in its development. Any actual investment opportunity will be subject to eligibility, applicable regulations and formal company approval.'],
+  ['Is Ardena publicly listed?', 'No. Ardena Platforms Africa Ltd is a privately held company.'],
+  ['Can I purchase Ardena shares through this page?', 'No. This page is for investor enquiries only. It does not facilitate share purchases or subscriptions.'],
+  ['What investment structures does Ardena consider?', 'Depending on the circumstances, Ardena may explore legally appropriate private investment structures, including equity and convertible instruments.'],
+  ['Is submitting an enquiry a commitment?', 'No. It is entirely non-binding.'],
+  ['How will I receive further information?', 'The Ardena team may contact you to discuss your interest and, where appropriate, arrange further engagement.'],
+]
+
+const verified = progressMetrics.filter((m) => m.verified && m.value != null)
+const opt = (list) => list.map((v) => `<option>${v}</option>`).join('\n                ')
+
+page('investors.html', {
+  title: 'Ardena Investor Relations | Ardena Platforms Africa Ltd',
+  description: 'Explore Ardena&rsquo;s mobility technology vision, company progress and opportunities to connect through Ardena Early Partners.',
+  path: '/investors', crumb: 'Investor Relations',
+  schema: [faqSchema(`${SITE}/investors#faq`, investorFaq)],
+}, 'investors', `${pageHero('Be part of what moves Africa forward.', 'Ardena is building technology to simplify mobility, connect vehicle owners with customers and unlock new opportunities across Africa. We&rsquo;re building for the long term, and we&rsquo;re interested in connecting with people and institutions who share that ambition.', `<a class="btn btn-cta" href="#interest">Express Investor Interest</a><a class="btn btn-line" href="https://ardena.co.ke" ${ext}>Explore Ardena</a>`, 'Investor Relations &middot; Ardena Early Partners')}
+    <section class="section tone-white" aria-labelledby="about-title" style="padding-top:2rem">
+      <div class="container cols">
+        <div class="aside"><h2 id="about-title" class="h2">About Ardena</h2></div>
+        <div class="reveal">
+          <p class="big-text">Ardena Platforms Africa Ltd is a Kenyan technology company. Our first focus is mobility infrastructure.</p>
+          <p class="body mt-4 mw-prose">Our marketplace connects people who own vehicles with people who need them. Owners list their cars, set their prices and approve bookings; customers find a verified vehicle, book and pay in one place. The same platform lets customers hire a chauffeur. Ardena provides the technology, verification and booking layer. The vehicles belong to the owners who list them.</p>
+          <p class="body mt-3 mw-prose">Our long-term ambition is to simplify mobility through technology, starting in Kenya and expanding across African markets.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section tone-purple" aria-labelledby="opportunity-title">
+      <div class="container">
+        <div class="cols even mb-6">
+          <h2 id="opportunity-title" class="h2 mw-16">The opportunity.</h2>
+          <p class="lede mw-prose" style="align-self:end">Ardena runs a marketplace: we do not own the vehicles. Owners bring supply, customers bring demand, and Ardena provides the software that lets them find each other, agree terms, verify identity and complete bookings.</p>
+        </div>
+        <div class="columns four">
+          <div><span class="k">01</span><h3>Mobility marketplace infrastructure</h3><p>Listings, search, verification, booking and payments: the shared layer that a fragmented rental market otherwise rebuilds one operator at a time.</p></div>
+          <div><span class="k">02</span><h3>Digitising rental operations</h3><p>Much vehicle rental still runs on phone calls, paper and manual payment checks. Software can make availability, pricing and records easier to manage.</p></div>
+          <div><span class="k">03</span><h3>Opportunities for owners</h3><p>Individual owners and mobility businesses can put vehicles in front of more customers without building and running a platform of their own.</p></div>
+          <div><span class="k">04</span><h3>Broader mobility services</h3><p>With rentals and chauffeur hire on one account, the same technology can extend to further mobility services over time.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section tone-white" aria-labelledby="progress-title">
+      <div class="container cols">
+        <div class="aside">
+          <h2 id="progress-title" class="h2">Our progress</h2>
+          <p class="body mt-3 mw-prose">Milestones we have reached so far.${verified.length ? ' Figures are verified by the company and defined below each number.' : ''}</p>
+        </div>
+        <div>
+          ${verified.length ? `<div class="facts mb-6">
+            ${verified.map((m) => `<div><strong>${m.value}</strong><span>${m.label}. ${m.note}.</span></div>`).join('\n            ')}
+          </div>
+          ${PROGRESS_AS_OF ? `<p class="small mb-5">Figures as of ${PROGRESS_AS_OF}.</p>` : ''}` : ''}
+          <ol class="timeline">
+            ${milestones.map(([when, t, d]) => `<li><span class="when">${when}</span><div><h3>${t}</h3><p>${d}</p></div></li>`).join('\n            ')}
+          </ol>
+        </div>
+      </div>
+    </section>
+
+    <section class="section tone-navy" aria-labelledby="why-title">
+      <div class="container">
+        <h2 id="why-title" class="h2 mw-20 mb-6">Why partner with Ardena.</h2>
+        <div class="columns four">
+          <div><h3>Early-stage participation</h3><p>Follow and take part in the development of an African mobility technology business while it is still being shaped.</p></div>
+          <div><h3>Long-term development</h3><p>We are building for the long term: the product, the partner network and the markets we serve.</p></div>
+          <div><h3>Strategic partnerships</h3><p>Automotive and mobility businesses can work with us commercially, from vehicle supply to services built into the platform.</p></div>
+          <div><h3>Potential investment</h3><p>Where appropriate, we may discuss investment opportunities, subject to due diligence and applicable legal requirements.</p></div>
+        </div>
+        <p class="small mt-5 mw-prose">We make no promise of financial returns, growth in value, liquidity or any future sale of the company.</p>
+      </div>
+    </section>
+
+    <section class="section tone-purple" aria-labelledby="programme-title">
+      <div class="container cols even">
+        <div class="reveal">
+          <span class="status">The programme</span>
+          <h2 id="programme-title" class="h2 mt-3 mw-16">Ardena Early Partners.</h2>
+          <p class="lede mt-3 mw-prose">Ardena Early Partners is our investor and strategic engagement programme. It connects us with individuals, businesses and institutions interested in following our development and exploring potential investment or strategic partnership opportunities.</p>
+          <div class="actions mt-5"><a class="btn btn-cta" href="#interest">Express Investor Interest</a></div>
+        </div>
+        <dl class="spec reveal" style="--d:100ms">
+          <div><dt>Cost to register</dt><dd>Free</dd></div>
+          <div><dt>Commitment</dt><dd>None. Registration is non-binding</dd></div>
+          <div><dt>Eligibility</dt><dd>Not guaranteed by submitting the form</dd></div>
+          <div><dt>Any investment</dt><dd>Considered separately, subject to due diligence, legal review and formal documentation</dd></div>
+        </dl>
+      </div>
+    </section>
+
+    <section class="section tone-white" aria-labelledby="who-title">
+      <div class="container cols">
+        <div class="aside">
+          <h2 id="who-title" class="h2">Who we&rsquo;re looking to connect with</h2>
+        </div>
+        <ul class="index">
+          <li><div class="row"><h3>Individual investors</h3><p>Entrepreneurs, professionals and private investors who want to follow and support our development.</p><span class="go muted">01</span></div></li>
+          <li><div class="row"><h3>Angel investors</h3><p>Individuals interested in early-stage businesses and in being involved from the start.</p><span class="go muted">02</span></div></li>
+          <li><div class="row"><h3>Strategic investors</h3><p>Automotive businesses, mobility companies and commercial partners whose work connects with ours.</p><span class="go muted">03</span></div></li>
+          <li><div class="row"><h3>Institutional investors</h3><p>Investment firms, funds and other eligible institutions.</p><span class="go muted">04</span></div></li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="section tone-navy" id="interest" aria-labelledby="interest-title">
+      <div class="container cols">
+        <div class="aside">
+          <h2 class="h2">Express your interest.</h2>
+          <p class="body mt-3 mw-prose">Tell us who you are and what you are interested in. The Ardena team reviews every enquiry.</p>
+          <ol class="steps-list mt-5">
+            <li><h3>You register your interest</h3><p>Free and non-binding.</p></li>
+            <li><h3>We review your enquiry</h3><p>The team reads every submission.</p></li>
+            <li><h3>We may contact you</h3><p>To discuss your interest and, where appropriate, arrange further engagement.</p></li>
+          </ol>
+          <p class="notice mt-5">${INVESTOR_NOTICE}</p>
+        </div>
+        <div class="form-card">
+          <h2 id="interest-title" class="h3">Investor interest</h2>
+          <p class="small mt-1">Fields marked ${req} are required.</p>
+          <form class="form mt-4 js-form" action="${FORM}" method="POST" data-success="Thank you. Your expression of interest has been received." data-detail="The Ardena team will review your enquiry and may contact you to discuss it. Receiving your enquiry does not mean an investment opportunity has been offered or approved.">
+            <input type="hidden" name="form_type" value="Investor Interest" />
+            <input type="hidden" name="_subject" value="New investor interest (Ardena Early Partners)" />
+            <input type="text" name="_gotcha" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true" />
+            <div class="field"><label for="iName">Full name ${req}</label><input id="iName" name="full_name" autocomplete="name" required /></div>
+            <div class="two">
+              <div class="field"><label for="iEmail">Email address ${req}</label><input id="iEmail" type="email" name="email" autocomplete="email" required /></div>
+              <div class="field"><label for="iPhone">Phone number <span class="hint">Optional</span></label><input id="iPhone" type="tel" name="phone" autocomplete="tel" placeholder="+254" /></div>
+            </div>
+            <div class="two">
+              <div class="field"><label for="iCountry">Country of residence ${req}</label><input id="iCountry" name="country" autocomplete="country-name" required /></div>
+              <div class="field"><label for="iOrg">Organisation name <span class="hint">Optional</span></label><input id="iOrg" name="organisation" autocomplete="organization" /></div>
+            </div>
+            <div class="field"><label for="iCategory">Investor category ${req}</label>
+              <select id="iCategory" name="investor_category" required>
+                <option value="" disabled selected>Select a category</option>
+                ${opt(['Individual investor', 'Angel investor', 'Strategic investor', 'Institutional investor', 'Other'])}
+              </select>
+            </div>
+            <div class="two">
+              <div class="field"><label for="iRange">Preferred discussion range ${req}</label>
+                <select id="iRange" name="discussion_range" required>
+                  <option value="" disabled selected>Select a range</option>
+                  ${opt(['Below KSh 100,000', 'KSh 100,000 to 250,000', 'KSh 250,000 to 500,000', 'KSh 500,000 to 1,000,000', 'Above KSh 1,000,000', 'Prefer not to disclose'])}
+                </select>
+              </div>
+              <div class="field"><label for="iInterest">Interest ${req}</label>
+                <select id="iInterest" name="interest" required>
+                  <option value="" disabled selected>Select an interest</option>
+                  ${opt(['Potential equity investment', 'Convertible investment', 'Strategic partnership', 'Exploring available opportunities', 'Other'])}
+                </select>
+              </div>
+            </div>
+            <div class="field"><label for="iMessage">Message to the Ardena team ${req}</label><textarea id="iMessage" name="message" required placeholder="A little about you and what interests you about Ardena."></textarea></div>
+            <label class="check"><input type="checkbox" name="acknowledgement" value="Accepted" required /><span>I understand that submitting this form is only an expression of interest. It is not an offer, application for securities, investment commitment or guarantee of an investment opportunity. ${req}</span></label>
+            <label class="check"><input type="checkbox" name="privacy_consent" value="Accepted" required /><span>I agree that Ardena Platforms Africa Ltd may store and use these details to respond to my enquiry, as described in the <a class="link" href="${PRIVACY}" ${ext}>Privacy Policy</a>. ${req}</span></label>
+            <p class="form-status" role="alert"></p>
+            <div class="actions"><button type="submit" class="btn btn-cta">Submit expression of interest</button></div>
+          </form>
+        </div>
+      </div>
+    </section>
+${faqBlock('faq-title', 'Questions', `Anything else? Write to <a class="link" href="mailto:${EMAIL}">${EMAIL}</a>.`, investorFaq)}
+    <section class="closing tone-purple" aria-labelledby="closing-title">
+      <div class="container">
+        <h2 id="closing-title" class="display mw-16 reveal">Let&rsquo;s build the future of mobility together.</h2>
+        <p class="lede mt-5 mw-prose reveal">We&rsquo;re always interested in connecting with people who see the potential of what we&rsquo;re building.</p>
+        <div class="actions mt-5 reveal"><a class="btn btn-cta" href="#interest">Express Investor Interest</a><a class="btn btn-line" href="/contact">Contact Ardena</a></div>
+      </div>
+    </section>`, { footerNote: INVESTOR_NOTICE })

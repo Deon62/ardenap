@@ -216,10 +216,18 @@
           done.setAttribute('role', 'status');
           var h = document.createElement('h3');
           h.textContent = form.getAttribute('data-success') || 'Thank you. Your message is on its way.';
+          done.appendChild(h);
+          if (form.getAttribute('data-detail')) {
+            var detail = document.createElement('p');
+            detail.textContent = form.getAttribute('data-detail');
+            done.appendChild(detail);
+          }
           var p = document.createElement('p');
           p.innerHTML = 'If it is urgent, write to <a class="link" href="mailto:info@ardena.co.ke">info@ardena.co.ke</a>.';
-          done.appendChild(h); done.appendChild(p);
+          done.appendChild(p);
+          done.tabIndex = -1;
           form.replaceWith(done);
+          done.focus({ preventScroll: true });
         })
         .catch(function (err) {
           status.className = 'form-status err';
