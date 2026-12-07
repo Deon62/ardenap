@@ -2,6 +2,7 @@
 import { writeFileSync } from 'node:fs'
 import { join, dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { legalDocs, COMPANY_NO, ODPC_REG, EFFECTIVE, DPO, PHONE } from './legal.mjs'
 
 const OUT = process.argv[2] || join(dirname(fileURLToPath(import.meta.url)), '..')
 const SITE = 'https://corp.ardena.co.ke'
@@ -15,8 +16,8 @@ const APPSTORE = 'https://apps.apple.com/ke/developer/ardena-platforms-africa-lt
 // Each form sends a hidden form_type ("Contact Enquiry", "Partnership Interest",
 // "Investor Interest") and _subject so submissions can be told apart.
 const FORM = 'https://formspree.io/f/maqawyjz'
-const PRIVACY = 'https://ardena.co.ke/privacy'
-const TERMS = 'https://ardena.co.ke/terms'
+const PRIVACY = '/privacy'
+const TERMS = '/terms'
 const ext = 'target="_blank" rel="noopener"'
 
 const nav = [
@@ -151,8 +152,8 @@ const footer = (note = '') => `
       </div>${note ? `
       <p class="footer-note">${note}</p>` : ''}
       <div class="footer-legal">
-        <p>&copy; <span data-year>2026</span> ${COMPANY}. Registered in Kenya.</p>
-        <ul class="legal-links"><li><a href="/investors">Investor Relations</a></li><li><a href="${PRIVACY}" ${ext}>Privacy Policy</a></li><li><a href="${TERMS}" ${ext}>Terms of Use</a></li><li><a href="mailto:${EMAIL}">${EMAIL}</a></li></ul>
+        <p>&copy; <span data-year>2026</span> ${COMPANY}. Registered in Kenya${COMPANY_NO ? `, company no. ${COMPANY_NO}` : ''}.</p>
+        <ul class="legal-links"><li><a href="/legal">Legal</a></li><li><a href="${PRIVACY}">Privacy Notice</a></li><li><a href="${TERMS}">Terms of Use</a></li><li><a href="/terms-of-business">Terms of Business</a></li><li><a href="/investors">Investor Relations</a></li><li><a href="mailto:${EMAIL}">${EMAIL}</a></li></ul>
       </div>
     </div>
   </footer>
@@ -716,7 +717,7 @@ page('partner.html', {
             <div class="field"><label for="pMessage">Tell us about the partnership ${req}</label><textarea id="pMessage" name="message" required placeholder="What do you bring: vehicles, cover, events, students, a project? And what are you hoping to get out of it?"></textarea></div>
             <p class="form-status" role="alert"></p>
             <div class="actions"><button type="submit" class="btn btn-cta">Send partnership interest</button></div>
-            <p class="small">We respond within one business day. No equity, no obligation.</p>
+            <p class="small">We respond within one business day. No equity, no obligation. We use your details only to handle your enquiry, as set out in our <a class="link" href="${PRIVACY}">Privacy Notice</a>.</p>
           </form>
         </div>
       </div>
@@ -776,6 +777,7 @@ page('contact.html', {
             </fieldset>
             <p class="form-status" role="alert"></p>
             <div class="actions"><button type="submit" class="btn btn-cta">Send message</button></div>
+            <p class="small">We use your details only to reply to you, as set out in our <a class="link" href="${PRIVACY}">Privacy Notice</a>.</p>
           </form>
         </div>
       </div>
@@ -939,7 +941,7 @@ page('investors.html', {
             <li><h3>We review your enquiry</h3><p>The team reads every submission.</p></li>
             <li><h3>We may contact you</h3><p>To discuss your interest and, where appropriate, arrange further engagement.</p></li>
           </ol>
-          <p class="notice mt-5">${INVESTOR_NOTICE}</p>
+          <p class="notice mt-5">${INVESTOR_NOTICE} <a class="link" href="/investor-notice">Read the full Investor Relations Notice</a>.</p>
         </div>
         <div class="form-card">
           <h2 id="interest-title" class="h3">Investor interest</h2>
@@ -979,7 +981,7 @@ page('investors.html', {
             </div>
             <div class="field"><label for="iMessage">Message to the Ardena team ${req}</label><textarea id="iMessage" name="message" required placeholder="A little about you and what interests you about Ardena."></textarea></div>
             <label class="check"><input type="checkbox" name="acknowledgement" value="Accepted" required /><span>I understand that submitting this form is only an expression of interest. It is not an offer, application for securities, investment commitment or guarantee of an investment opportunity. ${req}</span></label>
-            <label class="check"><input type="checkbox" name="privacy_consent" value="Accepted" required /><span>I agree that Ardena Platforms Africa Ltd may store and use these details to respond to my enquiry, as described in the <a class="link" href="${PRIVACY}" ${ext}>Privacy Policy</a>. ${req}</span></label>
+            <label class="check"><input type="checkbox" name="privacy_consent" value="Accepted" required /><span>I agree that Ardena Platforms Africa Ltd may store and use these details to respond to my enquiry, as described in the <a class="link" href="${PRIVACY}" ${ext}>Privacy Notice</a>. ${req}</span></label>
             <p class="form-status" role="alert"></p>
             <div class="actions"><button type="submit" class="btn btn-cta">Submit expression of interest</button></div>
           </form>
@@ -994,3 +996,128 @@ ${faqBlock('faq-title', 'Questions', `Anything else? Write to <a class="link" hr
         <div class="actions mt-5 reveal"><a class="btn btn-cta" href="#interest">Express Investor Interest</a><a class="btn btn-line" href="/contact">Contact Ardena</a></div>
       </div>
     </section>`, { footerNote: INVESTOR_NOTICE })
+
+/* ================= LEGAL ================= */
+const slug = (t) => t.toLowerCase().replace(/&[a-z]+;/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
+
+for (const doc of legalDocs) {
+  page(doc.file, { title: doc.metaTitle, description: doc.description, path: doc.path, crumb: doc.short }, '', `
+    <section class="page-hero tone-white" aria-labelledby="page-title">
+      <div class="container">
+        <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true">/</span><a href="/legal">Legal</a><span aria-hidden="true">/</span><span>${doc.short}</span></nav>
+        <h1 id="page-title" class="display mw-16">${doc.title}</h1>
+        <div class="hero-foot">
+          <p class="lede mw-prose" style="margin:0">${doc.summary}</p>
+          <p class="small effective">Effective ${EFFECTIVE}</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section tone-white" style="padding-top:0">
+      <div class="container cols">
+        <nav class="aside toc" aria-label="Contents">
+          <h2 class="small">Contents</h2>
+          <ol>
+            ${doc.sections.map(([h], n) => `<li><a href="#${slug(h)}">${n + 1}. ${h}</a></li>`).join('\n            ')}
+          </ol>
+        </nav>
+        <article class="prose legal">
+          <p class="intro">${doc.intro}</p>
+          ${doc.sections.map(([h, body], n) => `<section id="${slug(h)}"><h2>${n + 1}. ${h}</h2>${body}</section>`).join('\n          ')}
+          <p class="small mt-5">Questions about this document? Email <a href="mailto:${EMAIL}">${EMAIL}</a>${doc.path === '/privacy' ? ` or our Data Protection Officer at <a href="mailto:${DPO}">${DPO}</a>` : ''}.</p>
+        </article>
+      </div>
+    </section>
+`)
+}
+
+const statutes = [
+  ['Data Protection Act, 2019 and its 2021 Regulations', 'The General, Registration of Data Controllers and Data Processors, and Complaints Handling Procedure and Enforcement Regulations. Govern how we handle personal data. Enforced by the Office of the Data Protection Commissioner.'],
+  ['Companies Act, 2015', 'Under which the company is incorporated, governed and keeps its statutory records. As a private company, Ardena does not offer its securities to the public.'],
+  ['Capital Markets Act (Cap. 485A)', 'Regulates offers of securities to the public and investment advice. Our Investor Relations page is not an offer of securities.'],
+  ['Proceeds of Crime and Anti-Money Laundering Act, 2009', 'Shapes the identity and source-of-funds checks carried out before any investment.'],
+  ['Bribery Act, 2016 and Anti-Corruption and Economic Crimes Act, 2003', 'Require procedures to prevent bribery. See our Anti-Bribery and Ethics Policy.'],
+  ['Consumer Protection Act, 2012', 'Protects consumers who buy our services or use our products.'],
+  ['Law of Contract Act and Kenya Information and Communications Act', 'Govern how our client agreements are formed, including by electronic records and signatures.'],
+  ['Computer Misuse and Cybercrimes Act, 2018', 'Protects our systems and those we build against unauthorised access and misuse.'],
+  ['Copyright Act, 2001 and Trade Marks Act', 'Protect our software and brands, and govern how code ownership passes to clients.'],
+  ['Employment Act, 2007', 'Governs our relationship with our people, including developers placed with clients.'],
+  ['National Payment System Act, 2011', 'Relevant to the payment and M-Pesa integrations we build. Clients that provide payment services hold their own authorisations.'],
+  ['Tax Procedures Act, Income Tax Act and VAT Act', 'Govern our invoicing, withholding and record keeping.'],
+]
+
+page('legal.html', {
+  title: 'Legal | Ardena Platforms Africa Ltd',
+  description: 'The legal home of Ardena Platforms Africa Ltd: company details, privacy notice, website terms, terms of business, data processing terms, investor relations notice and anti-bribery policy.',
+  path: '/legal', crumb: 'Legal',
+}, '', `${pageHero('Legal', `The company behind this website, the documents that govern our work with visitors, clients, partners and investors, and how to reach us about anything legal.`)}
+    <section class="section tone-white" aria-labelledby="entity-title" style="padding-top:2rem">
+      <div class="container cols">
+        <div class="aside"><h2 id="entity-title" class="h2">The company</h2></div>
+        <dl class="spec">
+          <div><dt>Legal name</dt><dd>${COMPANY}</dd></div>
+          <div><dt>Incorporated</dt><dd>17 March 2026, in Kenya, under the Companies Act, 2015</dd></div>
+          ${COMPANY_NO ? `<div><dt>Company number</dt><dd>${COMPANY_NO}</dd></div>` : ''}
+          <div><dt>Type</dt><dd>Private limited company</dd></div>
+          <div><dt>Place of business</dt><dd>Nakuru, Kenya</dd></div>
+          <div><dt>Data protection</dt><dd>Data controller under the Data Protection Act, 2019${ODPC_REG ? `, ODPC registration ${ODPC_REG}` : ''}. Data Protection Officer: <a class="link" href="mailto:${DPO}">${DPO}</a></dd></div>
+          <div><dt>Contact</dt><dd><a class="link" href="mailto:${EMAIL}">${EMAIL}</a> &middot; ${PHONE}</dd></div>
+        </dl>
+      </div>
+    </section>
+
+    <section class="section tone-white" aria-labelledby="docs-title" style="padding-top:0">
+      <div class="container cols">
+        <div class="aside">
+          <h2 id="docs-title" class="h2">Documents</h2>
+          <p class="body mt-3 mw-prose">Each document is effective from ${EFFECTIVE}. Our products have their own terms and privacy policies: <a class="link" href="https://ardena.co.ke/legal" ${ext}>Ardena</a>, and on the als and Tickopedia sites.</p>
+        </div>
+        <ul class="index">
+          ${legalDocs.map((d) => `<li><a href="${d.path}"><h3>${d.title}</h3><p>${d.summary}</p><span class="go" aria-hidden="true">&rarr;</span></a></li>`).join('\n          ')}
+        </ul>
+      </div>
+    </section>
+
+    <section class="section tone-purple" aria-labelledby="laws-title">
+      <div class="container cols">
+        <div class="aside">
+          <h2 id="laws-title" class="h2">The laws we work under</h2>
+          <p class="body mt-3 mw-prose">The main Kenyan laws that shape how we run this company, build for clients and talk to investors.</p>
+        </div>
+        <ul class="index">
+          ${statutes.map(([n, d]) => `<li><div class="row"><h3>${n}</h3><p>${d}</p><span class="go" aria-hidden="true"></span></div></li>`).join('\n          ')}
+        </ul>
+      </div>
+    </section>
+
+    <section class="section tone-white" id="complaints" aria-labelledby="complaints-title">
+      <div class="container cols">
+        <div class="aside">
+          <h2 id="complaints-title" class="h2">Complaints and disputes</h2>
+          <p class="body mt-3 mw-prose">The same path applies whatever the topic. Contracts may set out their own process, which then applies instead.</p>
+        </div>
+        <ol class="timeline">
+          <li><span class="when">Step 1</span><div><h3>Tell us</h3><p>Email <a class="link" href="mailto:${EMAIL}">${EMAIL}</a> with the details and the outcome you want. We acknowledge within 2 business days.</p></div></li>
+          <li><span class="when">Step 2</span><div><h3>Formal complaint</h3><p>If you are not satisfied, write again marked &ldquo;Formal complaint&rdquo;. A director reviews it and we reply in writing within 10 business days.</p></div></li>
+          <li><span class="when">Step 3</span><div><h3>Regulator</h3><p>Data protection complaints can go to the Office of the Data Protection Commissioner at <a class="link" href="https://www.odpc.go.ke" ${ext}>odpc.go.ke</a>. Consumer matters can go to the relevant consumer protection authority.</p></div></li>
+          <li><span class="when">Step 4</span><div><h3>Mediation</h3><p>Contract disputes are first negotiated in good faith, then referred to mediation under the rules of the Nairobi Centre for International Arbitration, in Nairobi and in English.</p></div></li>
+          <li><span class="when">Step 5</span><div><h3>Court</h3><p>Disputes not resolved by mediation go to the courts of Kenya. Either side may seek urgent relief from a Kenyan court at any time.</p></div></li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="section tone-white" id="requests" aria-labelledby="requests-title" style="padding-top:0">
+      <div class="container cols">
+        <div class="aside">
+          <h2 id="requests-title" class="h2">Legal requests</h2>
+          <p class="body mt-3 mw-prose">For courts, police, regulators and counsel.</p>
+        </div>
+        <ul class="index">
+          <li><div class="row"><h3>Lawful process only</h3><p>We respond to requests from Kenyan courts, the National Police Service, the Directorate of Criminal Investigations, the ODPC, the Capital Markets Authority, the Kenya Revenue Authority and other competent authorities, when supported by appropriate legal process.</p><span class="go" aria-hidden="true"></span></div></li>
+          <li><div class="row"><h3>Minimum necessary</h3><p>We disclose only what the specific request requires, scoped to the named person, account or matter. We do not give bulk access to data.</p><span class="go" aria-hidden="true"></span></div></li>
+          <li><div class="row"><h3>Notice where allowed</h3><p>Where the law does not prevent it, we tell the affected person before disclosing, so that they can challenge the request.</p><span class="go" aria-hidden="true"></span></div></li>
+          <li><div class="row"><h3>How to send one</h3><p>Email <a class="link" href="mailto:${EMAIL}">${EMAIL}</a> with the subject &ldquo;Legal request: [agency], [reference]&rdquo;. We aim to respond within 10 business days, and within 24 hours where life or safety is at risk.</p><span class="go" aria-hidden="true"></span></div></li>
+        </ul>
+      </div>
+    </section>
+`)
